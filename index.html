@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyFlow AI | Smart Study Dashboard</title>
+    <link rel="preconnect" href="[fonts.googleapis.com](https://fonts.googleapis.com)">
+    <link rel="preconnect" href="[fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+    <link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap)" rel="stylesheet">
+    <script src="[cdn.jsdelivr.net](https://cdn.jsdelivr.net/npm/chart.js)"></script>
+    <script src="[cdn.jsdelivr.net](https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js)"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader">
+            <div class="loader-ring"></div>
+            <div class="loader-ring"></div>
+            <div class="loader-ring"></div>
+            <span class="loader-text">StudyFlow AI</span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="[w3.org](http://www.w3.org/2000/svg)">
+                            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span class="logo-text">StudyFlow</span>
+                </div>
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item active" data-section="dashboard">
+                        <a href="#dashboard" class="nav-link">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                                <rect x="14" y="14" width="7" height="7" rx="1"/>
+                            </svg>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-section="tasks">
+                        <a href="#tasks" class="nav-link">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 11l3 3L22 4"/>
+                                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+                            </svg>
+                            <span>Tasks</span>
+                            <span class="nav-badge" id="taskBadge">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-section="pomodoro">
+                        <a href="#pomodoro" class="nav-link">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            <span>Focus Timer</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-section="analytics">
+                        <a href="#analytics" class="nav-link">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="20" x2="18" y2="10"/>
+                                <line x1="12" y1="20" x2="12" y2="4"/>
+                                <line x1="6" y1="20" x2="6" y2="14"/>
+                            </svg>
+                            <span>Analytics</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-section="exams">
+                        <a href="#exams" class="nav-link">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                            <span>Exams</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-section="ai-assistant">
+                        <a href="#ai-assistant" class="nav-link">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2a4 4 0 014 4v2a4 4 0 01-8 0V6a4 4 0 014-4z"/>
+                                <path d="M6 10v1a6 6 0 0012 0v-1"/>
+                                <path d="M12 17v4"/>
+                                <path d="M8 21h8"/>
+                            </svg>
+                            <span>AI Assistant</span>
+                            <span class="nav-indicator pulse"></span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="theme-toggle">
+                    <button class="theme-btn" id="themeToggle">
+                        <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"/>
+                            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                        </svg>
+                        <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <span>S</span>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">Student</span>
+                        <span class="user-status">Pro Plan</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+                <div class="welcome-section">
+                    <h1 class="welcome-text" id="welcomeText">Good morning!</h1>
+                    <p class="welcome-date" id="welcomeDate"></p>
+                </div>
+                <div class="navbar-actions">
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="M21 21l-4.35-4.35"/>
+                        </svg>
+                        <input type="text" placeholder="Search tasks..." id="searchInput">
+                        <kbd>⌘K</kbd>
+                    </div>
+                    <button class="notification-btn" id="notificationBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 01-3.46 0"/>
+                        </svg>
+                        <span class="notification-dot"></span>
+                    </button>
+                    <button class="quick-add-btn" id="quickAddBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        <span>Add Task</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section class="content-section active" id="dashboard">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card" data-stat="tasks">
+                        <div class="stat-icon blue">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 11l3 3L22 4"/>
+                                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-label">Total Tasks</span>
+                            <span class="stat-value" id="totalTasks">0</span>
+                        </div>
+                        <div class="stat-trend up">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                            </svg>
+                            <span>+12%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" data-stat="completed">
+                        <div class="stat-icon green">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-label">Completed</span>
+                            <span class="stat-value" id="completedTasks">0</span>
+                        </div>
+                        <div class="stat-trend up">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                            </svg>
+                            <span>+8%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" data-stat="pending">
+                        <div class="stat-icon orange">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-label">Pending</span>
+                            <span class="stat-value" id="pendingTasks">0</span>
+                        </div>
+                        <div class="stat-trend down">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/>
+                            </svg>
+                            <span>-5%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" data-stat="hours">
+                        <div class="stat-icon purple">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-label">Study Hours</span>
+                            <span class="stat-value" id="studyHours">0h</span>
+                        </div>
+                        <div class="stat-trend up">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                            </svg>
+                            <span>+15%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" data-stat="focus">
+                        <div class="stat-icon pink">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+                                <polyline points="22 4 12 14.01 9 11.01"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-label">Focus Sessions</span>
+                            <span class="stat-value" id="focusSessions">0</span>
+                        </div>
+                        <div class="stat-trend up">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                            </svg>
+                            <span>+20%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" data-stat="streak">
+                        <div class="stat-icon red">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-label">Day Streak</span>
+                            <span class="stat-value" id="dayStreak">0</span>
+                        </div>
+                        <div class="stat-progress">
+                            <div class="progress-bar" style="--progress: 70%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <!-- Mini Calendar -->
+                    <div class="dashboard-card mini-calendar-card">
+                        <div class="card-header">
+                            <h3>Calendar</h3>
+                            <div class="calendar-nav">
+                                <button class="cal-nav-btn" id="prevMonth">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="15 18 9 12 15 6"/>
+                                    </svg>
+                                </button>
+                                <span class="current-month" id="currentMonth"></span>
+                                <button class="cal-nav-btn" id="nextMonth">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="9 18 15 12 9 6"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mini-calendar" id="miniCalendar">
+                            <div class="calendar-weekdays">
+                                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                            </div>
+                            <div class="calendar-days" id="calendarDays"></div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="dashboard-card quick-actions-card">
+                        <div class="card-header">
+                            <h3>Quick Actions</h3>
+                        </div>
+                        <div class="quick-actions-grid">
+                            <button class="quick-action" data-action="add-task">
+                                <div class="action-icon blue">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="12" y1="5" x2="12" y2="19"/>
+                                        <line x1="5" y1="12" x2="19" y2="12"/>
+                                    </svg>
+                                </div>
+                                <span>Add Task</span>
+                            </button>
+                            <button class="quick-action" data-action="start-focus">
+                                <div class="action-icon green">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polygon points="5 3 19 12 5 21 5 3"/>
+                                    </svg>
+                                </div>
+                                <span>Start Focus</span>
+                            </button>
+                            <button class="quick-action" data-action="add-exam">
+                                <div class="action-icon orange">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="4" width="18" height="18" rx="2"/>
+                                        <line x1="16" y1="2" x2="16" y2="6"/>
+                                        <line x1="8" y1="2" x2="8" y2="6"/>
+                                    </svg>
+                                </div>
+                                <span>Add Exam</span>
+                            </button>
+                            <button class="quick-action" data-action="view-analytics">
+                                <div class="action-icon purple">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="18" y1="20" x2="18" y2="10"/>
+                                        <line x1="12" y1="20" x2="12" y2="4"/>
+                                        <line x1="6" y1="20" x2="6" y2="14"/>
+                                    </svg>
+                                </div>
+                                <span>Analytics</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Productivity Score -->
+                    <div class="dashboard-card productivity-card">
+                        <div class="card-header">
+                            <h3>Daily Score</h3>
+                            <span class="score-label">Productivity</span>
+                        </div>
+                        <div class="productivity-ring">
+                            <svg viewBox="0 0 200 200">
+                                <circle class="ring-bg" cx="100" cy="100" r="80"/>
+                                <circle class="ring-progress" cx="100" cy="100" r="80" id="productivityRing"/>
+                            </svg>
+                            <div class="score-center">
+                                <span class="score-value" id="productivityScore">0</span>
+                                <span class="score-unit">%</span>
+                            </div>
+                        </div>
+                        <div class="score-breakdown">
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Tasks</span>
+                                <span class="breakdown-value" id="taskScore">0%</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Focus</span>
+                                <span class="breakdown-value" id="focusScore">0%</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Streak</span>
+                                <span class="breakdown-value" id="streakScore">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Tasks -->
+                    <div class="dashboard-card recent-tasks-card">
+                        <div class="card-header">
+                            <h3>Recent Tasks</h3>
+                            <a href="#tasks" class="view-all">View All</a>
+                        </div>
+                        <ul class="recent-tasks-list" id="recentTasksList">
+                            <li class="empty-state">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="12" y1="18" x2="12" y2="12"/>
+                                    <line x1="9" y1="15" x2="15" y2="15"/>
+                                </svg>
+                                <span>No tasks yet. Add your first task!</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Upcoming Exams Preview -->
+                    <div class="dashboard-card exams-preview-card">
+                        <div class="card-header">
+                            <h3>Upcoming Exams</h3>
+                            <a href="#exams" class="view-all">View All</a>
+                        </div>
+                        <div class="exams-preview-list" id="examsPreviewList">
+                            <div class="empty-state">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                                    <line x1="16" y1="2" x2="16" y2="6"/>
+                                    <line x1="8" y1="2" x2="8" y2="6"/>
+                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                </svg>
+                                <span>No upcoming exams</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quote Card -->
+                    <div class="dashboard-card quote-card">
+                        <div class="quote-icon">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/>
+                            </svg>
+                        </div>
+                        <p class="quote-text" id="quoteText">Loading inspiration...</p>
+                        <span class="quote-author" id="quoteAuthor"></span>
+                        <button class="refresh-quote" id="refreshQuote">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 4v6h-6"/>
+                                <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tasks Section -->
+            <section class="content-section" id="tasks">
+                <div class="section-header">
+                    <h2>Task Manager</h2>
+                    <div class="section-actions">
+                        <div class="filter-group">
+                            <select id="filterSubject" class="filter-select">
+                                <option value="all">All Subjects</option>
+                                <option value="Mathematics">Mathematics</option>
+                                <option value="Physics">Physics</option>
+                                <option value="Chemistry">Chemistry</option>
+                                <option value="Biology">Biology</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="English">English</option>
+                                <option value="History">History</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <select id="filterStatus" class="filter-select">
+                                <option value="all">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                            <select id="filterPriority" class="filter-select">
+                                <option value="all">All Priorities</option>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                        </div>
+                        <button class="btn-primary" id="addTaskBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            New Task
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tasks-container">
+                    <div class="tasks-column" data-priority="high">
+                        <div class="column-header">
+                            <span class="priority-dot high"></span>
+                            <h4>High Priority</h4>
+                            <span class="task-count" id="highCount">0</span>
+                        </div>
+                        <div class="tasks-list" id="highPriorityTasks" data-priority="high"></div>
+                    </div>
+                    <div class="tasks-column" data-priority="medium">
+                        <div class="column-header">
+                            <span class="priority-dot medium"></span>
+                            <h4>Medium Priority</h4>
+                            <span class="task-count" id="mediumCount">0</span>
+                        </div>
+                        <div class="tasks-list" id="mediumPriorityTasks" data-priority="medium"></div>
+                    </div>
+                    <div class="tasks-column" data-priority="low">
+                        <div class="column-header">
+                            <span class="priority-dot low"></span>
+                            <h4>Low Priority</h4>
+                            <span class="task-count" id="lowCount">0</span>
+                        </div>
+                        <div class="tasks-list" id="lowPriorityTasks" data-priority="low"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pomodoro Section -->
+            <section class="content-section" id="pomodoro">
+                <div class="pomodoro-container">
+                    <div class="pomodoro-main">
+                        <div class="pomodoro-card">
+                            <div class="pomodoro-mode-tabs">
+                                <button class="mode-tab active" data-mode="focus">Focus</button>
+                                <button class="mode-tab" data-mode="short-break">Short Break</button>
+                                <button class="mode-tab" data-mode="long-break">Long Break</button>
+                            </div>
+                            <div class="timer-display">
+                                <svg class="timer-ring" viewBox="0 0 400 400">
+                                    <circle class="timer-ring-bg" cx="200" cy="200" r="170"/>
+                                    <circle class="timer-ring-progress" cx="200" cy="200" r="170" id="timerProgress"/>
+                                </svg>
+                                <div class="timer-content">
+                                    <span class="timer-time" id="timerDisplay">25:00</span>
+                                    <span class="timer-label" id="timerLabel">Focus Time</span>
+                                </div>
+                            </div>
+                            <div class="timer-controls">
+                                <button class="timer-btn secondary" id="resetTimer">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/>
+                                        <path d="M3 3v5h5"/>
+                                    </svg>
+                                </button>
+                                <button class="timer-btn primary" id="startPauseTimer">
+                                    <svg class="play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polygon points="5 3 19 12 5 21 5 3"/>
+                                    </svg>
+                                    <svg class="pause-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="6" y="4" width="4" height="16"/>
+                                        <rect x="14" y="4" width="4" height="16"/>
+                                    </svg>
+                                </button>
+                                <button class="timer-btn secondary" id="skipTimer">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polygon points="5 4 15 12 5 20 5 4"/>
+                                        <line x1="19" y1="5" x2="19" y2="19"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pomodoro-sidebar">
+                        <div class="pomodoro-stats">
+                            <h3>Today's Progress</h3>
+                            <div class="stat-row">
+                                <div class="stat-item">
+                                    <span class="stat-number" id="todaySessions">0</span>
+                                    <span class="stat-name">Sessions</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-number" id="todayMinutes">0</span>
+                                    <span class="stat-name">Minutes</span>
+                                </div>
+                            </div>
+                            <div class="sessions-indicator">
+                                <span>Session Progress</span>
+                                <div class="session-dots" id="sessionDots">
+                                    <span class="session-dot"></span>
+                                    <span class="session-dot"></span>
+                                    <span class="session-dot"></span>
+                                    <span class="session-dot"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="focus-task-card">
+                            <h3>Focus On</h3>
+                            <select id="focusTaskSelect" class="focus-task-select">
+                                <option value="">Select a task...</option>
+                            </select>
+                            <p class="focus-tip" id="focusTip">Select a task to focus on during your session</p>
+                        </div>
+                        <div class="session-history">
+                            <h3>Recent Sessions</h3>
+                            <ul class="history-list" id="sessionHistory">
+                                <li class="empty-state small">No sessions today</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section class="content-section" id="analytics">
+                <div class="analytics-grid">
+                    <div class="chart-card wide">
+                        <div class="card-header">
+                            <h3>Weekly Study Hours</h3>
+                            <div class="chart-legend">
+                                <span class="legend-item"><span class="legend-dot blue"></span>Hours</span>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="weeklyChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <h3>Subject Distribution</h3>
+                        </div>
+                        <div class="chart-container donut">
+                            <canvas id="subjectChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <h3>Task Completion</h3>
+                        </div>
+                        <div class="chart-container donut">
+                            <canvas id="completionChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card wide">
+                        <div class="card-header">
+                            <h3>Productivity Trend</h3>
+                            <select class="chart-period" id="trendPeriod">
+                                <option value="7">Last 7 days</option>
+                                <option value="14">Last 14 days</option>
+                                <option value="30">Last 30 days</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Exams Section -->
+            <section class="content-section" id="exams">
+                <div class="section-header">
+                    <h2>Exam Countdown</h2>
+                    <button class="btn-primary" id="addExamBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        Add Exam
+                    </button>
+                </div>
+                <div class="exams-grid" id="examsGrid">
+                    <div class="empty-state-card">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                        <h3>No Exams Scheduled</h3>
+                        <p>Add your upcoming exams to track countdowns and stay prepared.</p>
+                        <button class="btn-primary" id="addFirstExam">Add Your First Exam</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Assistant Section -->
+            <section class="content-section" id="ai-assistant">
+                <div class="ai-container">
+                    <div class="ai-header">
+                        <div class="ai-avatar">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2a4 4 0 014 4v2a4 4 0 01-8 0V6a4 4 0 014-4z"/>
+                                <path d="M6 10v1a6 6 0 0012 0v-1"/>
+                                <path d="M12 17v4"/>
+                                <path d="M8 21h8"/>
+                            </svg>
+                            <span class="ai-pulse"></span>
+                        </div>
+                        <div class="ai-info">
+                            <h2>StudyFlow AI</h2>
+                            <p>Your personal study assistant</p>
+                        </div>
+                    </div>
+                    <div class="ai-suggestions" id="aiSuggestions">
+                        <!-- AI suggestions will be dynamically generated -->
+                    </div>
+                    <div class="ai-insights">
+                        <h3>Study Insights</h3>
+                        <div class="insights-grid" id="insightsGrid">
+                            <!-- Insights will be dynamically generated -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="taskModalTitle">Add New Task</h3>
+                <button class="modal-close" id="closeTaskModal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <form class="modal-form" id="taskForm">
+                <input type="hidden" id="taskId">
+                <div class="form-group">
+                    <label for="taskTitle">Task Title</label>
+                    <input type="text" id="taskTitle" placeholder="Enter task title..." required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taskSubject">Subject</label>
+                        <select id="taskSubject" required>
+                            <option value="">Select subject</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Physics">Physics</option>
+                            <option value="Chemistry">Chemistry</option>
+                            <option value="Biology">Biology</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="English">English</option>
+                            <option value="History">History</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPriority">Priority</label>
+                        <select id="taskPriority" required>
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="taskDueDate">Due Date</label>
+                    <input type="datetime-local" id="taskDueDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskDescription">Description (Optional)</label>
+                    <textarea id="taskDescription" placeholder="Add notes or description..." rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelTask">Cancel</button>
+                    <button type="submit" class="btn-primary" id="saveTask">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Exam Modal -->
+    <div class="modal-overlay" id="examModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="examModalTitle">Add New Exam</h3>
+                <button class="modal-close" id="closeExamModal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <form class="modal-form" id="examForm">
+                <input type="hidden" id="examId">
+                <div class="form-group">
+                    <label for="examName">Exam Name</label>
+                    <input type="text" id="examName" placeholder="e.g., Final Exam - Calculus" required>
+                </div>
+                <div class="form-group">
+                    <label for="examSubject">Subject</label>
+                    <select id="examSubject" required>
+                        <option value="">Select subject</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                        <option value="Biology">Biology</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="English">English</option>
+                        <option value="History">History</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="examDate">Exam Date & Time</label>
+                    <input type="datetime-local" id="examDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="examNotes">Notes (Optional)</label>
+                    <textarea id="examNotes" placeholder="Topics to cover, room number, etc." rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelExam">Cancel</button>
+                    <button type="submit" class="btn-primary" id="saveExam">Save Exam</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notificationPanel">
+        <div class="notification-header">
+            <h3>Notifications</h3>
+            <button class="clear-all" id="clearNotifications">Clear All</button>
+        </div>
+        <div class="notification-list" id="notificationList">
+            <div class="empty-state small">No new notifications</div>
+        </div>
+    </div>
+
+    <!-- Floating AI Widget -->
+    <div class="ai-widget" id="aiWidget">
+        <button class="ai-widget-btn" id="aiWidgetBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2a4 4 0 014 4v2a4 4 0 01-8 0V6a4 4 0 014-4z"/>
+                <path d="M6 10v1a6 6 0 0012 0v-1"/>
+                <path d="M12 17v4"/>
+                <path d="M8 21h8"/>
+            </svg>
+            <span class="widget-badge" id="widgetBadge">1</span>
+        </button>
+        <div class="ai-widget-popup" id="aiWidgetPopup">
+            <div class="popup-header">
+                <span>AI Suggestions</span>
+                <button class="popup-close" id="closeAiPopup">×</button>
+            </div>
+            <div class="popup-content" id="aiWidgetContent">
+                <!-- Quick AI suggestions -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
